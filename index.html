@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>40e2 — Caio Magalhães</title>
+<meta name="description" content="40e2 — fotografia de Caio Magalhães. Porto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:ital,wght@0,300;0,400;1,500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --ink:#e8e6e2;
+    --dim:#6f6d68;
+    --furo-h:26px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Azeret Mono",monospace;
+    font-weight:300;
+    font-size:13px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--ink);color:var(--bg)}
+  a{color:inherit;text-decoration:none}
+  img{display:block}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed;top:0;left:0;z-index:40;
+    display:flex;gap:24px;
+    padding:26px 32px;
+    font-size:11px;letter-spacing:.08em;text-transform:lowercase;
+    mix-blend-mode:difference;color:#fff;
+  }
+  nav a{opacity:.6;transition:opacity .3s}
+  nav a:hover{opacity:1}
+
+  /* ---------- logo (fixo, animado por scroll) ---------- */
+  #logo{
+    position:fixed;top:0;left:0;z-index:50;
+    width:min(52vw,500px);
+    transform-origin:top left;
+    will-change:transform;
+    pointer-events:none;
+  }
+  body.static #logo{
+    width:92px;left:auto;right:32px;top:42px;
+  }
+  #logo img{
+    width:100%;
+    filter:invert(1);
+  }
+
+  /* ---------- furos (película, bordas da página) ---------- */
+  .furos{
+    position:fixed;left:0;right:0;z-index:30;
+    height:var(--furo-h);
+    background-image:url("assets/furos-tile.png");
+    background-repeat:repeat-x;
+    background-size:auto 100%;
+    pointer-events:none;
+    transition:transform .7s cubic-bezier(.22,.8,.2,1);
+    will-change:transform,background-position;
+  }
+  .furos.top{top:0;transform:translateY(-110%)}
+  .furos.bottom{bottom:0;transform:translateY(110%)}
+  body.film .furos.top{transform:translateY(0)}
+  body.film .furos.bottom,
+  body.film-end .furos.bottom{transform:translateY(0)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    height:100svh;
+    overflow:hidden;
+  }
+  .hero video{
+    width:100%;height:100%;object-fit:cover;
+    opacity:0;transition:opacity 1.4s ease;
+  }
+  .hero.in video{opacity:1}
+  .hero .corner{
+    position:absolute;bottom:24px;z-index:5;
+    font-size:13px;letter-spacing:.12em;text-transform:lowercase;
+    mix-blend-mode:difference;color:#fff;opacity:1;
+  }
+  .hero .corner.l{left:32px}
+  .hero .corner.r{right:32px;text-align:right}
+
+  /* ---------- filmstrip ---------- */
+  #strip{position:relative}
+  #strip .sticky{
+    position:sticky;top:0;
+    height:100svh;
+    overflow:hidden;
+    display:flex;align-items:center;
+  }
+  #track{
+    display:flex;align-items:center;gap:6vw;
+    padding-left:50vw;padding-right:14vw;
+    will-change:transform;
+  }
+  #track img{
+    height:62svh;width:auto;max-width:none;
+    flex:none;
+  }
+
+  /* ---------- sobre ---------- */
+  #sobre{
+    max-width:1200px;margin:0 auto;
+    padding:30vh 32px 0;
+    display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;
+    align-items:end;
+  }
+  #sobre .portrait{grid-column:1/span 5}
+  #sobre .portrait img{width:100%}
+  #sobre .txt{grid-column:8/span 5;padding-bottom:6px}
+  #sobre .txt p{margin-bottom:16px;max-width:44ch}
+  #sobre .txt .en{color:var(--dim)}
+
+  /* ---------- galeria ---------- */
+  #galeria{
+    max-width:1200px;margin:0 auto;
+    padding:26vh 32px 0;
+  }
+  #galeria .mark{
+    width:64px;margin:0 auto 64px;
+    filter:invert(1);opacity:.45;
+  }
+  #gal{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:88px;
+    grid-auto-flow:dense;
+    gap:14px;
+  }
+  #gal figure{
+    position:relative;overflow:hidden;
+    border-radius:14px;
+    cursor:pointer;
+    will-change:transform;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #gal figure img{
+    width:100%;height:100%;object-fit:cover;
+    filter:brightness(.9);
+    transition:filter .4s ease;
+  }
+  #gal figure:hover img{filter:brightness(1)}
+  #gal .r3{grid-row:span 3}
+  #gal .r4{grid-row:span 4}
+  #gal .r5{grid-row:span 5}
+  #gal figcaption{display:none}
+
+  /* ---------- lightbox ---------- */
+  #lb{
+    position:fixed;inset:0;z-index:60;
+    background:rgba(8,8,8,.9);
+    opacity:0;transition:opacity .45s ease;
+    cursor:pointer;
+  }
+  #lb.in{opacity:1}
+  #lb .box{
+    position:absolute;overflow:hidden;
+    border-radius:14px;
+    will-change:left,top,width,height;
+  }
+  #lb .box img{
+    width:100%;height:100%;object-fit:cover;
+    transition:opacity .25s ease;
+  }
+  #lb .nav{
+    position:absolute;top:0;bottom:0;width:20%;
+    display:flex;align-items:center;
+    cursor:pointer;
+  }
+  #lb .nav.prev{left:0;justify-content:flex-start;padding-left:26px}
+  #lb .nav.next{right:0;justify-content:flex-end;padding-right:26px}
+  #lb .nav span{
+    /* um frame do logo2 */
+    width:28px;height:40px;
+    border:1px solid rgba(232,230,226,.7);
+    border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;color:var(--ink);
+    opacity:0;transition:opacity .3s ease;
+  }
+  #lb .nav:hover span{opacity:.9}
+  @media (hover:none){#lb .nav span{opacity:.4}}
+  #lb .cap{
+    position:absolute;left:0;right:0;bottom:22px;
+    padding:0 16px;
+    text-align:center;
+    font-style:italic;font-weight:500;
+    font-size:17px;letter-spacing:.02em;
+    color:#ffd83d;
+    text-shadow:
+      -1px -1px 0 #000, 1px -1px 0 #000,
+      -1px  1px 0 #000, 1px  1px 0 #000,
+      -1px  0   0 #000, 1px  0   0 #000,
+       0   -1px 0 #000, 0    1px 0 #000,
+       0    2px 6px rgba(0,0,0,.65);
+    opacity:0;transform:translateY(6px);
+    transition:opacity .4s ease .35s,transform .4s ease .35s;
+    pointer-events:none;
+  }
+  #lb.in .cap{opacity:1;transform:none}
+
+  /* ---------- footer ---------- */
+  footer{
+    max-width:1200px;margin:0 auto;
+    padding:28vh 32px calc(44px + var(--furo-h));
+  }
+  footer .contact{font-size:13px;letter-spacing:.04em}
+  footer .contact a{border-bottom:1px solid var(--dim);transition:border-color .3s}
+  footer .contact a:hover{border-color:var(--ink)}
+  footer .socials{
+    margin-top:72px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  footer .socials a{
+    width:fit-content;
+    display:flex;align-items:baseline;gap:20px;
+    font-size:clamp(38px,7vw,76px);
+    font-weight:300;line-height:1.2;
+    transition:opacity .35s ease;
+  }
+  footer .socials a span{
+    font-size:12px;color:var(--dim);letter-spacing:.06em;
+  }
+  footer .socials:hover a{opacity:.3}
+  footer .socials a:hover{opacity:1}
+  footer .base{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    margin-top:120px;
+    font-size:11px;color:var(--dim);letter-spacing:.06em;
+  }
+
+  @media(max-width:760px){
+    :root{--furo-h:16px}
+    nav{padding:18px 20px;gap:16px}
+    .hero .corner{bottom:18px;font-size:11px}
+    .hero .corner.l{left:20px}
+    .hero .corner.r{right:20px}
+    #track{gap:8vw;padding-left:20px;padding-right:20px}
+    #track img{height:48svh}
+    #sobre{display:block;padding:22vh 20px 0}
+    #sobre .txt{margin-top:28px}
+    #galeria{padding:18vh 20px 0}
+    #gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:62px;gap:9px}
+    #gal figure{border-radius:10px}
+    #lb .box{border-radius:10px}
+    #lb .cap{font-size:13px;bottom:14px}
+    footer{padding:18vh 20px 36px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .furos,.hero video{transition:none}
+    body .furos.top,body .furos.bottom{transform:translateY(0)}
+    #strip .sticky{position:static;height:auto;overflow-x:auto}
+    #track{padding-left:20px}
+    #track img{height:60svh}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#strip">trabalho</a>
+  <a href="#sobre">sobre</a>
+  <a href="#contato">contato</a>
+</nav>
+
+<div id="logo"><img src="assets/logo.png" alt="40e2"></div>
+
+<div class="furos top" aria-hidden="true"></div>
+<div class="furos bottom" aria-hidden="true"></div>
+
+<section class="hero" id="hero">
+  <video autoplay muted loop playsinline poster="assets/DSCF9199.jpg" preload="auto">
+    <source src="assets/hero-web.mp4" type="video/mp4">
+  </video>
+  <span class="corner l">caio magalhães</span>
+  <span class="corner r">fotógrafo &amp; filmmaker</span>
+</section>
+
+<section id="strip">
+  <div class="sticky">
+    <div id="track">
+      <img src="assets/DSCF9199.jpg" alt="" loading="lazy">
+      <img src="assets/DSCF9115.jpg" alt="" loading="lazy">
+      <img src="assets/DSCF7704.jpg" alt="" loading="lazy">
+      <img src="assets/DSCF9198.jpg" alt="" loading="lazy">
+      <img src="assets/DSCF9540.jpg" alt="" loading="lazy">
+      <img src="assets/DSCF5686.jpg" alt="" loading="lazy">
+      <img src="assets/DSCF7766.png" alt="" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="sobre">
+  <div class="portrait">
+    <img src="assets/DSCF7223.jpg" alt="Caio Magalhães" loading="lazy">
+  </div>
+  <div class="txt">
+    <p>Sou o Caio. Fotografo e filmo percursos. Me interessa menos o destino do que o caminho: a cidade entre uma coisa e outra, a luz artificial, quem atravessa o quadro sem saber. Brasileiro, vivo no Porto.</p>
+    <p class="en">I photograph the way, not the destination. Brazilian, based in Porto.</p>
+  </div>
+</section>
+
+<section id="galeria">
+  <img class="mark" src="assets/logo2.png" alt="" aria-hidden="true">
+  <div id="gal">
+    <figure class="r4" tabindex="0"><img src="assets/DSCF9219.jpg" alt="" loading="lazy"><figcaption>a cidade não dorme, só finge.</figcaption></figure>
+    <figure class="r3" tabindex="0"><img src="assets/DSCF9122.jpg" alt="" loading="lazy"><figcaption>ninguém repara em quem fotografa.</figcaption></figure>
+    <figure class="r5" tabindex="0"><img src="assets/DSCF9247.jpg" alt="" loading="lazy"><figcaption>o último metro já passou.</figcaption></figure>
+    <figure class="r5" tabindex="0"><img src="assets/DSCF9313.jpg" alt="" loading="lazy"><figcaption>a luz certa dura três minutos.</figcaption></figure>
+    <figure class="r4" tabindex="0"><img src="assets/DSCF9183.jpg" alt="" loading="lazy"><figcaption>todo lugar é caminho pra outro.</figcaption></figure>
+    <figure class="r3" tabindex="0"><img src="assets/DSCF9124.jpg" alt="" loading="lazy"><figcaption>ele disse que voltava cedo.</figcaption></figure>
+    <figure class="r3" tabindex="0"><img src="assets/DSCF7031-2.jpg" alt="" loading="lazy"><figcaption>chove há três dias.</figcaption></figure>
+    <figure class="r5" tabindex="0"><img src="assets/DSCF9603.jpg" alt="" loading="lazy"><figcaption>do outro lado do rio é outra vida.</figcaption></figure>
+    <figure class="r4" tabindex="0"><img src="assets/DSCF7048-2.jpg" alt="" loading="lazy"><figcaption>ainda não é tarde.</figcaption></figure>
+    <figure class="r4" tabindex="0"><img src="assets/DSCF7033-2-2.jpg" alt="" loading="lazy"><figcaption>isto não estava no plano.</figcaption></figure>
+  </div>
+</section>
+
+<footer id="contato">
+  <p class="contact">para trabalhos e impressões — <a href="mailto:caio40e2@gmail.com">caio40e2@gmail.com</a></p>
+  <div class="socials">
+    <a href="https://instagram.com/40e2" target="_blank" rel="noopener">instagram<span>@40e2</span></a>
+    <a href="https://www.tiktok.com/@40e2" target="_blank" rel="noopener">tiktok<span>@40e2</span></a>
+  </div>
+  <div class="base">
+    <span>40e2 — caio magalhães</span>
+    <span>porto, portugal</span>
+    <span>© 2026</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hero    = document.getElementById('hero');
+  const logo    = document.getElementById('logo');
+  const strip   = document.getElementById('strip');
+  const track   = document.getElementById('track');
+  const furos   = document.querySelectorAll('.furos');
+  const RATIO = 2892/840; // proporção do logo.png
+
+  const vid = hero.querySelector('video');
+  const showHero = () => hero.classList.add('in');
+  if (vid.readyState >= 2) showHero();
+  else vid.addEventListener('canplay', showHero, {once:true});
+  addEventListener('load', showHero); // fallback
+  if (reduced){ document.body.classList.add('film','static'); return; }
+
+  let vw=0, vh=0, heroH=0, stripTop=0, maxX=0, docH=0,
+      W0=0, H0=0, x0=0, y0=0, W1=0, x1=0, y1=0;
+
+  function measure(){
+    vw = innerWidth; vh = innerHeight;
+    heroH = hero.offsetHeight;
+
+    // logo: estado inicial (centro do hero) -> final (canto sup. direito)
+    W0 = Math.min(vw*0.52, 500);
+    H0 = W0/RATIO;
+    x0 = (vw - W0)/2;
+    y0 = (vh - H0)/2;
+    W1 = vw <= 760 ? 64 : 92;
+    x1 = vw - W1 - (vw <= 760 ? 20 : 32);
+    y1 = (vw <= 760 ? 16 : 26) + 16; // abaixo dos furos
+    logo.style.width = W0 + 'px';
+
+    // filmstrip: altura da secção = viewport + deslocamento horizontal
+    const trackW = track.scrollWidth;
+    maxX = Math.max(0, trackW - vw);
+    strip.style.height = (vh + maxX) + 'px';
+    stripTop = strip.offsetTop;
+    docH = document.documentElement.scrollHeight;
+  }
+
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const ease  = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+  const lerp  = (a,b,t) => a+(b-a)*t;
+
+  let ticking = false;
+  function frame(){
+    ticking = false;
+    const y = scrollY;
+
+    // logo: encolhe e vai pro canto direito superior
+    const p = ease(clamp(y/(heroH*0.75)));
+    const s = lerp(1, W1/W0, p);
+    logo.style.transform =
+      `translate3d(${lerp(x0,x1,p)}px, ${lerp(y0,y1,p)}px, 0) scale(${s})`;
+
+    // furos entram quando o filme começa, saem no sobre;
+    // no fim da página só a tira de baixo volta
+    const stripEnd = stripTop + maxX;
+    const inStrip  = y > heroH*0.45 && y < stripEnd + vh*0.4;
+    const nearEnd  = y + vh >= docH - vh*0.3;
+    document.body.classList.toggle('film', inStrip);
+    document.body.classList.toggle('film-end', nearEnd && !inStrip);
+
+    // track: scroll vertical -> deslocamento horizontal
+    const x = Math.min(maxX, Math.max(0, y - stripTop));
+    track.style.transform = `translate3d(${-x}px,0,0)`;
+
+    // furos avançam junto (filme rodando)
+    furos.forEach(f => f.style.backgroundPositionX = (-x*0.5 - y*0.08) + 'px');
+  }
+  function onScroll(){
+    if (!ticking){ ticking = true; requestAnimationFrame(frame); }
+  }
+
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', () => { measure(); frame(); });
+  addEventListener('load',   () => { measure(); frame(); });
+  track.querySelectorAll('img').forEach(im =>
+    im.addEventListener('load', () => { measure(); }));
+  measure(); frame();
+})();
+
+/* ---------- galeria: lightbox com zoom e prev/next ---------- */
+(function(){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gal = document.getElementById('gal');
+  if (!gal) return;
+  const EASE  = 'cubic-bezier(.22,.8,.2,1)';
+  const tiles = [...gal.querySelectorAll('figure')];
+  let lb=null, box=null, bimg=null, cap=null,
+      origin=null, idx=-1, busy=false, switching=false;
+
+  // tamanho final: proporção real da imagem, centrada na tela
+  function finalRect(w0, h0){
+    const fw = innerWidth  * (innerWidth <= 760 ? .92 : .86);
+    const fh = innerHeight * .8;
+    const r  = (w0 / h0) || 1.5;
+    let w = fw, h = w / r;
+    if (h > fh){ h = fh; w = h * r; }
+    return { x:(innerWidth - w)/2, y:(innerHeight - h)/2, w, h };
+  }
+
+  function setRect(el, r){
+    el.style.left   = r.x + 'px';
+    el.style.top    = r.y + 'px';
+    el.style.width  = r.w + 'px';
+    el.style.height = r.h + 'px';
+  }
+
+  function open(fig){
+    if (lb || busy) return;
+    origin = fig;
+    idx = tiles.indexOf(fig);
+    const img  = fig.querySelector('img');
+    const fcap = fig.querySelector('figcaption');
+    const a    = fig.getBoundingClientRect();
+
+    lb = document.createElement('div');
+    lb.id = 'lb';
+    lb.innerHTML =
+      '<div class="box"><img alt=""><div class="cap"></div></div>' +
+      '<div class="nav prev" aria-label="anterior"><span>&#8249;</span></div>' +
+      '<div class="nav next" aria-label="próxima"><span>&#8250;</span></div>';
+    box  = lb.querySelector('.box');
+    bimg = box.querySelector('img');
+    cap  = box.querySelector('.cap');
+    bimg.src = img.currentSrc || img.src;
+    cap.textContent = fcap ? fcap.textContent : '';
+    document.body.append(lb);
+
+    setRect(box, {x:a.left, y:a.top, w:a.width, h:a.height});
+    fig.style.visibility = 'hidden';
+
+    const go = () => {
+      const f = finalRect(bimg.naturalWidth, bimg.naturalHeight);
+      if (reduced){
+        setRect(box, f); lb.classList.add('in');
+        return;
+      }
+      box.getBoundingClientRect(); // força layout no estado inicial
+      box.style.transition = `left .6s ${EASE}, top .6s ${EASE}, width .6s ${EASE}, height .6s ${EASE}`;
+      requestAnimationFrame(() => {
+        lb.classList.add('in');
+        setRect(box, f);
+      });
+    };
+    if (bimg.complete && bimg.naturalWidth) go();
+    else bimg.addEventListener('load', go, {once:true});
+
+    lb.addEventListener('click', e => {
+      const nv = e.target.closest('.nav');
+      if (nv) show(idx + (nv.classList.contains('next') ? 1 : -1));
+      else close();
+    });
+    lb.addEventListener('wheel',     e => e.preventDefault(), {passive:false});
+    lb.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+    addEventListener('keydown', onKey);
+  }
+
+  // troca de foto: crossfade + box morfa pra nova proporção
+  function show(i){
+    if (!lb || switching || busy) return;
+    switching = true;
+    i = (i + tiles.length) % tiles.length;
+    const fig  = tiles[i];
+    const img  = fig.querySelector('img');
+    const fcap = fig.querySelector('figcaption');
+
+    bimg.style.opacity = 0;
+    cap.style.transition = 'opacity .25s ease';
+    cap.style.opacity = 0;
+
+    const pre = new Image();
+    pre.onload = () => {
+      if (!lb){ switching = false; return; }
+      origin.style.visibility = '';
+      fig.style.visibility = 'hidden';
+      origin = fig; idx = i;
+      bimg.src = pre.src;
+      cap.textContent = fcap ? fcap.textContent : '';
+      setRect(box, finalRect(pre.naturalWidth, pre.naturalHeight));
+      requestAnimationFrame(() => {
+        bimg.style.opacity = 1;
+        cap.style.opacity = 1;
+        switching = false;
+      });
+    };
+    pre.src = img.currentSrc || img.src;
+  }
+
+  function onKey(e){
+    if (e.key === 'Escape')          close();
+    else if (e.key === 'ArrowRight') show(idx + 1);
+    else if (e.key === 'ArrowLeft')  show(idx - 1);
+  }
+
+  function close(){
+    if (!lb || busy) return;
+    busy = true;
+    const a = origin.getBoundingClientRect();
+    lb.classList.remove('in');
+    setRect(box, {x:a.left, y:a.top, w:a.width, h:a.height});
+    const done = () => {
+      origin.style.visibility = '';
+      lb.remove();
+      lb = box = bimg = cap = null;
+      origin = null; idx = -1; busy = false; switching = false;
+    };
+    removeEventListener('keydown', onKey);
+    if (reduced) done();
+    else setTimeout(done, 620);
+  }
+
+  gal.addEventListener('click', e => {
+    const fig = e.target.closest('figure');
+    if (fig) open(fig);
+  });
+  gal.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const fig = e.target.closest('figure');
+    if (fig){ e.preventDefault(); open(fig); }
+  });
+})();
+</script>
+
+</body>
+</html>
